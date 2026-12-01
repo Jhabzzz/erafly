@@ -1,0 +1,25 @@
+{
+  "name": "erafly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ERAFLY — Drop a pin. Fly through time.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "maplibre-gl": "5.24.1",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
