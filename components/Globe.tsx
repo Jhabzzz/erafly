@@ -4,8 +4,8 @@ import maplibregl from 'maplibre-gl';
 import type { NearbyPlace } from '@/lib/types';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-// The Strata Pin, dropped onto the map, with a drill line boring down into "time".
-const PIN_SVG = '<span class="drill" aria-hidden="true"></span><svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="drop-clip"><path d="M16 31S6 20.5 6 12a10 10 0 0 1 20 0c0 8.5-10 19-10 19z"/></clipPath></defs><g clip-path="url(#drop-clip)"><path d="M0 0H32V32H0Z" fill="#E8CF9A"/><path d="M0 8.5Q8 7.1 16 8.5T32 8.5V32H0Z" fill="#C6A46C"/><path d="M0 13.5Q8 12.1 16 13.5T32 13.5V32H0Z" fill="#B86B4B"/><path d="M0 18.5Q8 17.1 16 18.5T32 18.5V32H0Z" fill="#3D8B87"/><path d="M0 23.5Q8 22.1 16 23.5T32 23.5V32H0Z" fill="#2E4F7C"/></g><path d="M16 31S6 20.5 6 12a10 10 0 0 1 20 0c0 8.5-10 19-10 19z" fill="none" stroke="#0D141B" stroke-width="1.3" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.9" fill="#0D141B"/></svg>';
+// The pin: a red dot on a stem, standing on the ground line. Same shapes as the logo.
+const PIN_SVG = '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 29.5H23" stroke="#141414" stroke-width="2.4"/><path d="M16 29.5V18" stroke="#141414" stroke-width="2.4"/><circle cx="16" cy="11" r="7.5" fill="#D7261E" stroke="#FBFAF6" stroke-width="2"/></svg>';
 
 export interface FlyTarget { lat: number; lon: number; zoom?: number; n: number }
 

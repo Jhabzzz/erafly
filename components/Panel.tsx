@@ -68,6 +68,7 @@ export default function Panel({ data, onClose, onExplore }: { data: Loaded; onCl
     }
     return ERAS.filter((e) => by.has(e.id)).map((e) => by.get(e.id)!);
   }, [events]);
+  const maxCount = Math.max(1, ...eras.map((g) => g.items.length));
 
   const current = eras.find((g) => g.era.id === eraId) ?? eras[eras.length - 1];
   const idx = current ? eras.indexOf(current) : -1;
@@ -136,7 +137,7 @@ export default function Panel({ data, onClose, onExplore }: { data: Loaded; onCl
               <span className="gauge-label">years of documented history under this pin, back to <b>{oldest < 0 ? `${Math.abs(oldest)} BCE` : oldest}</b></span>
             </div>
           )}
-          {!events && <><div className="core">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 52 }} />)}</div><p className="hint" role="status">Drilling into Wikidata, widening the circle if this spot is quiet…</p></>}
+          {!events && <><div className="core">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 52 }} />)}</div><p className="hint" role="status">Checking Wikidata, widening the circle if this spot is quiet…</p></>}
           {events && data.radius != null && data.radius > 1 && events.length > 0 && (
             <p className="scope-note">Not much is recorded right at this spot, so we widened the search to <b>{data.radius} km</b>. Each card says how close it is.</p>
           )}
@@ -151,10 +152,11 @@ export default function Panel({ data, onClose, onExplore }: { data: Loaded; onCl
               {[...eras].reverse().map((g) => (
                 <button key={g.era.id} type="button" className="stratum" aria-pressed={g === current}
                   onClick={() => { setPlaying(false); setEraId(g.era.id); }}
-                  style={{ ['--c' as string]: g.era.color, ['--h' as string]: `${Math.round(48 + 12 * Math.log2(g.items.length + 1))}px`, backgroundImage: g.cover ? `linear-gradient(90deg,rgba(13,20,27,.94) 0%,rgba(13,20,27,.7) 55%,rgba(13,20,27,.35)),url("${g.cover}")` : 'none' }}>
+                  >
                   <span className="n">{g.era.label}</span>
                   <span className="s">{g.era.sub}</span>
                   <span className="c mono">{g.items.length}</span>
+                  <span className="bar" aria-hidden="true" style={{ width: `${Math.max(4, Math.round(100 * g.items.length / maxCount))}%` }} />
                 </button>
               ))}
             </div>

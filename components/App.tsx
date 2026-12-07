@@ -4,8 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Search from './Search';
 import Panel, { type Loaded } from './Panel';
-import { StrataPin, Wordmark } from './Logo';
-import Contours from './Contours';
+import { Wordmark } from './Logo';
 import { DISCOVER, SURPRISES } from '@/lib/places';
 import { culture, nearby, revisions, summary, titleFromUrl } from '@/lib/wiki';
 import type { FlyTarget } from './Globe';
@@ -103,16 +102,9 @@ export default function App() {
 
       {intro && !data && (
         <section className="intro" aria-labelledby="intro-title">
-          <Contours className="intro-contours" />
-          <div className="intro-mark"><StrataPin size={64} /></div>
-          <span className="tag">Anywhere on Earth. Anytime in history.</span>
-          <h1 id="intro-title">Drop a pin. <em>Fly through time.</em></h1>
-          <p>Every place sits on layers of history. Drop a pin and ERAFLY drills a core sample down through them: the events, the people and the culture of that spot, each one linked to its source.</p>
-          <ol className="steps">
-            <li><b>Drop a pin</b> anywhere on the globe</li>
-            <li><b>Drill down</b> through the layers of time</li>
-            <li><b>Read the layers</b>, with proof for every fact</li>
-          </ol>
+          <span className="tag">Anywhere on Earth · any period</span>
+          <h1 id="intro-title">Drop a pin.<br /><em>Fly through time.</em></h1>
+          <p>Click any spot on the map. You get what happened there, who lived there and what they still celebrate, with a source on every line.</p>
           <div className="row">
             <button type="button" className="btn btn-gold" onClick={() => setIntro(false)}>Explore the globe</button>
             <button type="button" className="btn btn-ghost" onClick={surprise}>Surprise me</button>

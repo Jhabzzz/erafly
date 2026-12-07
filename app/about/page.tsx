@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FlyingPin, StrataPin, TimePin, Wordmark } from '@/components/Logo';
-import Contours from '@/components/Contours';
-import { ERAS } from '@/lib/eras';
+import { Mark, Wordmark } from '@/components/Logo';
 
 export const metadata: Metadata = { title: 'About', description: 'How ERAFLY works: data sources, how we keep history honest, and the ERAFLY brand.' };
 
 const PALETTE = [
-  ['Atlas Ink', '#0D141B'], ['Midnight Earth', '#101C26'], ['Historical Gold', '#C6A46C'],
-  ['Antique Paper', '#F4ECD8'], ['Warm White', '#F7F5EF'], ['Muted Slate', '#94A3B8'],
+  ['Paper', '#F3F0E8'], ['Sheet', '#FBFAF6'], ['Ink', '#141414'],
+  ['Mute', '#6B665D'], ['Rule', '#D3CCBC'], ['Signal red', '#D7261E'],
 ];
 
 export default function About() {
@@ -20,9 +18,7 @@ export default function About() {
           <nav><Link className="btn btn-gold" href="/">Explore the globe</Link></nav>
         </header>
 
-        <section className="page-hero">
-          <Contours className="page-contours" seed={7} />
-          <StrataPin size={72} />
+        <section>
           <h1>Every place has a story.</h1>
           <p>ERAFLY turns the Earth into a historical canvas. Spin the globe, drop a pin anywhere, and travel through what happened there: a timeline of documented moments, photos, historic places nearby, and the culture and traditions of the people who live there today.</p>
           <p>It’s a personal passion and portfolio project by Jashwanth Reddy Sude, alongside LCKD-IN (productivity) and ORBITALS (space). Not a commercial product.</p>
@@ -56,16 +52,13 @@ export default function About() {
 
         <section>
           <h2>Brand</h2>
-          <p>ERAFLY’s mark is <b>the Strata Pin</b>: a location pin cut open to show the layers of earth beneath it, one band per era. Place and time in one silhouette. It is also the cursor you aim with on the globe, and the pin that drills a core sample when you drop it.</p>
+          <p>The mark is two shapes: a red dot standing on a line. The dot is the place you picked, the line is the ground under it, and everything the site shows hangs off that one point. The same shape is the map cursor, the dropped pin and the favicon.</p>
           <div className="grid3">
-            <div className="card"><div className="logo-tile strata"><StrataPin size={110} /></div><h3>Strata Pin (current)</h3><p>Wavy bands from newest (top) to oldest (bottom). Reads at 16 px, works as cursor, favicon and app icon.</p></div>
-            <div className="card"><div className="logo-tile"><StrataPin size={96} mono /></div><h3>Monochrome</h3><p>For one-colour use: the bands step down in tone instead of colour.</p></div>
-            <div className="card"><div className="logo-tile" style={{ gap: 18, display: 'flex' }}><FlyingPin size={60} /><TimePin size={56} /></div><h3>Retired directions</h3><p>The Flying Pin and the Time Pin read as generic map and clock icons, so they were dropped.</p></div>
-          </div>
-          <div className="grid3" style={{ marginTop: 16 }}>
-            <div className="card"><div className="logo-tile"><Wordmark size={34} /></div><h3>Wordmark on ink</h3></div>
-            <div className="card"><div className="logo-tile light"><span className="wordmark" style={{ fontSize: 34, color: '#0D141B' }}><StrataPin size={50} /> ERA<span className="wordmark-fly">FLY</span></span></div><h3>On light</h3></div>
-            <div className="card"><div className="logo-tile"><img src="/pin-cursor.svg" width={64} height={64} alt="The ERAFLY pin cursor" /></div><h3>Pin cursor</h3><p>The Strata Pin at cursor size. Hotspot at the tip (16, 31), so the coordinate you click is exactly where it points.</p></div>
+            <div className="card"><div className="logo-tile"><Mark size={96} /></div><h3>Mark</h3><p>Ink line, ink stem, red dot. Nothing else.</p></div>
+            <div className="card"><div className="logo-tile"><Wordmark size={40} /></div><h3>Wordmark</h3><p>Lowercase, IBM Plex Sans Condensed.</p></div>
+            <div className="card"><div className="logo-tile dark"><Wordmark size={40} /></div><h3>On ink</h3><p>Line and stem flip to paper; the dot stays red.</p></div>
+            <div className="card"><div className="logo-tile"><Mark size={72} mono /></div><h3>One colour</h3><p>For stamps, print and places red isn’t allowed.</p></div>
+            <div className="card"><div className="logo-tile"><img src="/pin-cursor.svg" width={64} height={64} alt="The ERAFLY map cursor" /></div><h3>Cursor</h3><p>Hotspot at the foot of the stem, so you click exactly where it stands.</p></div>
           </div>
         </section>
 
@@ -74,11 +67,7 @@ export default function About() {
           <div className="swatches">
             {PALETTE.map(([n, h]) => <div className="sw" key={h}><div style={{ background: h }} /><span>{n}<br />{h}</span></div>)}
           </div>
-          <p style={{ marginTop: 16 }}>Era colours always appear with a written label, so they’re never the only cue:</p>
-          <div className="swatches">
-            {ERAS.map((e) => <div className="sw" key={e.id}><div style={{ background: e.color }} /><span>{e.label}<br />{e.color}</span></div>)}
-          </div>
-          <p style={{ marginTop: 16 }}><span style={{ fontFamily: 'var(--font-display)', fontSize: 28, color: 'var(--text)' }}>Fraunces</span> for stories · <span style={{ fontWeight: 600, color: 'var(--text)' }}>Inter</span> for the interface · <span className="mono" style={{ color: 'var(--text)' }}>IBM Plex Mono</span> for dates and coordinates.</p>
+          <p style={{ marginTop: 16 }}>One colour does the work: red marks the place, the dates and the current era. Everything else is ink on paper, and the map itself is printed in grey so the pin is the only colour on it. One type family, IBM Plex: Condensed for headings, Sans for reading, Mono for dates and coordinates.</p>
         </section>
 
         <section>
