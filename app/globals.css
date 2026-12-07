@@ -234,7 +234,7 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 .stratum[aria-pressed='true']::marker { display: none; }
 .stratum .n { font: 700 17px/1.15 var(--font-display); grid-column: 1; }
 .stratum .s { font-size: 12px; opacity: .85; grid-column: 1; }
-.stratum .c { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 22px; color: var(--c); filter: brightness(1.35); }
+.stratum .c { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 22px; color: #fff; padding: 2px 10px; border-radius: 999px; background: rgba(13,20,27,.6); box-shadow: inset 0 0 0 2px var(--c); }
 
 .ev { border-left: 0; border-top: 0; position: relative; }
 .ev::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
@@ -261,3 +261,8 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
   .intro-mark svg { width: 48px; height: 48px; }
   .gauge-num { font-size: 28px; }
 }
+
+/* The map itself in the house style: an antique ink atlas, tinted from the open map tiles.
+   Only the map canvas is filtered; pins, labels and panels keep their true colours. */
+.map .maplibregl-canvas { filter: invert(.93) hue-rotate(188deg) saturate(.5) sepia(.32) brightness(.92) contrast(1.05); }
+.near-dot { background: var(--gold); border-color: var(--atlas-ink); box-shadow: 0 0 0 3px rgba(198,164,108,.35); }

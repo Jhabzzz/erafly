@@ -35,7 +35,7 @@ export default function Globe({ pin, fly, nearby, onPick, onReady }: Props) {
         container: box.current,
         style: STYLE,
         center: [20, 22],
-        zoom: 1.7,
+        zoom: window.innerWidth > 900 ? 2.05 : 1.6,
         attributionControl: false,
         maxPitch: 70,
       });
@@ -44,6 +44,8 @@ export default function Globe({ pin, fly, nearby, onPick, onReady }: Props) {
       return;
     }
     mapRef.current = map;
+    // On wide screens the intro card sits on the left, so centre the globe in the space beside it.
+    if (window.innerWidth > 900) map.setPadding({ left: Math.min(640, window.innerWidth * 0.42), top: 0, right: 0, bottom: 0 });
     // Controls and attribution live bottom-left so the history panel (right) never hides them.
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-left');
