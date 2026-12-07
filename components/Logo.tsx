@@ -1,10 +1,41 @@
-// ERAFLY marks. The chosen mark is the Flying Pin: a location pin with motion
-// trails, the same pin silhouette as the map cursor (public/pin-cursor.svg).
-type P = { size?: number; className?: string; title?: string };
+// ERAFLY marks. The chosen mark is the Strata Pin: a location pin filled with
+// wavy layers of earth, one per era. Place and time in one silhouette, and the
+// same shape as the map cursor (public/pin-cursor.svg).
+type P = { size?: number; className?: string; title?: string; mono?: boolean };
 
-export function FlyingPin({ size = 32, className, title }: P) {
+export const PIN_PATH = 'M16 31S6 20.5 6 12a10 10 0 0 1 20 0c0 8.5-10 19-10 19z';
+// Top (newest) to bottom (oldest). Each layer is a wavy band.
+export const STRATA = [
+  { y: 0, c: '#E8CF9A' }, { y: 8.5, c: '#C6A46C' }, { y: 13.5, c: '#B86B4B' }, { y: 18.5, c: '#3D8B87' }, { y: 23.5, c: '#2E4F7C' },
+];
+const wave = (y: number) => `M0 ${y} Q8 ${y - 1.4} 16 ${y} T32 ${y} V32 H0Z`;
+
+export function StrataPin({ size = 32, className, title, mono }: P) {
   return (
-    <svg width={size} height={size * 0.8} viewBox="0 0 40 32" className={className} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg width={size} height={size} viewBox="0 0 32 32" className={className} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+      <defs><clipPath id="erafly-pin-clip"><path d={PIN_PATH} /></clipPath></defs>
+      <g clipPath="url(#erafly-pin-clip)">
+        {STRATA.map((s, i) => <path key={i} d={wave(s.y)} fill={mono ? 'currentColor' : s.c} opacity={mono ? 1 - i * 0.16 : 1} />)}
+      </g>
+      <path d={PIN_PATH} fill="none" stroke="var(--pin-edge, #0D141B)" strokeWidth="1.3" strokeLinejoin="round" />
+      <circle cx="16" cy="11" r="2.9" fill="var(--pin-edge, #0D141B)" />
+    </svg>
+  );
+}
+
+export function Wordmark({ size = 22 }: { size?: number }) {
+  return (
+    <span className="wordmark" style={{ fontSize: size }}>
+      <StrataPin size={size * 1.5} className="wordmark-pin" />
+      <span>ERA<span className="wordmark-fly">FLY</span></span>
+    </span>
+  );
+}
+
+// Earlier directions, kept for the brand page.
+export function FlyingPin({ size = 32, className }: P) {
+  return (
+    <svg width={size} height={size * 0.8} viewBox="0 0 40 32" className={className} aria-hidden="true">
       <g stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none">
         <path d="M3 8h10" opacity=".5" /><path d="M5.5 14h9" opacity=".75" /><path d="M8 20h8" />
       </g>
@@ -21,24 +52,5 @@ export function TimePin({ size = 32, className }: P) {
       <circle cx="16" cy="12" r="6.4" fill="var(--ink-bg, #0D141B)" />
       <path d="M16 8.2V12l2.8 1.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     </svg>
-  );
-}
-
-export function EraOrbit({ size = 32, className }: P) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
-      <ellipse cx="16" cy="16" rx="15" ry="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" transform="rotate(-24 16 16)" opacity=".7" />
-      <path d="M16 18.5s-3.4-3.3-3.4-6a3.4 3.4 0 0 1 6.8 0c0 2.7-3.4 6-3.4 6z" fill="currentColor" />
-    </svg>
-  );
-}
-
-export function Wordmark({ size = 22 }: { size?: number }) {
-  return (
-    <span className="wordmark" style={{ fontSize: size }}>
-      <FlyingPin size={size * 1.45} className="wordmark-pin" />
-      <span>ERAFLY</span>
-    </span>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EraOrbit, FlyingPin, TimePin, Wordmark } from '@/components/Logo';
+import { FlyingPin, StrataPin, TimePin, Wordmark } from '@/components/Logo';
+import Contours from '@/components/Contours';
 import { ERAS } from '@/lib/eras';
 
 export const metadata: Metadata = { title: 'About', description: 'How ERAFLY works: data sources, how we keep history honest, and the ERAFLY brand.' };
@@ -19,7 +20,9 @@ export default function About() {
           <nav><Link className="btn btn-gold" href="/">Explore the globe</Link></nav>
         </header>
 
-        <section>
+        <section className="page-hero">
+          <Contours className="page-contours" seed={7} />
+          <StrataPin size={72} />
           <h1>Every place has a story.</h1>
           <p>ERAFLY turns the Earth into a historical canvas. Spin the globe, drop a pin anywhere, and travel through what happened there: a timeline of documented moments, photos, historic places nearby, and the culture and traditions of the people who live there today.</p>
           <p>It’s a personal passion and portfolio project by Jashwanth Reddy Sude, alongside LCKD-IN (productivity) and ORBITALS (space). Not a commercial product.</p>
@@ -53,16 +56,16 @@ export default function About() {
 
         <section>
           <h2>Brand</h2>
-          <p>Three directions were explored. ERAFLY uses <b>the Flying Pin</b>: a location pin with motion trails, the same silhouette as the gold pin cursor you see over the globe.</p>
+          <p>ERAFLY’s mark is <b>the Strata Pin</b>: a location pin cut open to show the layers of earth beneath it, one band per era. Place and time in one silhouette. It is also the cursor you aim with on the globe, and the pin that drills a core sample when you drop it.</p>
           <div className="grid3">
-            <div className="card"><div className="logo-tile"><FlyingPin size={96} /></div><h3>A · Flying Pin (chosen)</h3><p>Movement through time. Strong silhouette, works at 16 px and as the cursor.</p></div>
-            <div className="card"><div className="logo-tile"><TimePin size={84} /></div><h3>B · Time Pin</h3><p>A pin with clock hands. Clear, but reads close to a generic “time” icon.</p></div>
-            <div className="card"><div className="logo-tile"><EraOrbit size={84} /></div><h3>C · Era Orbit</h3><p>Globe, orbit and pin. Ties to ORBITALS, but loses detail at small sizes.</p></div>
+            <div className="card"><div className="logo-tile strata"><StrataPin size={110} /></div><h3>Strata Pin (current)</h3><p>Wavy bands from newest (top) to oldest (bottom). Reads at 16 px, works as cursor, favicon and app icon.</p></div>
+            <div className="card"><div className="logo-tile"><StrataPin size={96} mono /></div><h3>Monochrome</h3><p>For one-colour use: the bands step down in tone instead of colour.</p></div>
+            <div className="card"><div className="logo-tile" style={{ gap: 18, display: 'flex' }}><FlyingPin size={60} /><TimePin size={56} /></div><h3>Retired directions</h3><p>The Flying Pin and the Time Pin read as generic map and clock icons, so they were dropped.</p></div>
           </div>
           <div className="grid3" style={{ marginTop: 16 }}>
             <div className="card"><div className="logo-tile"><Wordmark size={34} /></div><h3>Wordmark on ink</h3></div>
-            <div className="card"><div className="logo-tile light"><span className="wordmark" style={{ fontSize: 34, color: '#0D141B' }}><FlyingPin size={49} /> ERAFLY</span></div><h3>On light</h3></div>
-            <div className="card"><div className="logo-tile"><img src="/pin-cursor.svg" width={64} height={64} alt="The ERAFLY pin cursor" /></div><h3>Pin cursor</h3><p>Hotspot at the tip (16, 31), so the coordinate you click is exactly where the pin points.</p></div>
+            <div className="card"><div className="logo-tile light"><span className="wordmark" style={{ fontSize: 34, color: '#0D141B' }}><StrataPin size={50} /> ERA<span className="wordmark-fly">FLY</span></span></div><h3>On light</h3></div>
+            <div className="card"><div className="logo-tile"><img src="/pin-cursor.svg" width={64} height={64} alt="The ERAFLY pin cursor" /></div><h3>Pin cursor</h3><p>The Strata Pin at cursor size. Hotspot at the tip (16, 31), so the coordinate you click is exactly where it points.</p></div>
           </div>
         </section>
 

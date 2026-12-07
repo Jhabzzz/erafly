@@ -4,6 +4,7 @@ import { formatWikidataDate } from '../lib/dates.ts';
 import { eraOf, regionalPeriod } from '../lib/eras.ts';
 import { citations } from '../lib/cite.ts';
 import { score, isNoise } from '../lib/rank.ts';
+import { firstSentence } from '../lib/text.ts';
 
 test('dates keep their precision', () => {
   assert.equal(formatWikidataDate('+1926-01-16T00:00:00Z', 11).label, 'Jan 16, 1926');
@@ -44,11 +45,7 @@ test('ranking pushes companies down and history up', () => {
   assert.equal(isNoise({ classes: ['company'], sitelinks: 40 }), false); // famous companies stay
 });
 
-test('first sentence ignores abbreviations', async () => {
-  const src = (await import('node:fs')).readFileSync(new URL('../components/Panel.tsx', import.meta.url), 'utf8');
-  const fn = src.slice(src.indexOf('export function firstSentence'), src.indexOf('const fmtLL'));
-  const firstSentence = new Function(fn.replace('export function firstSentence(t: string): string', 'return function (t)').replace(/: RegExpExecArray \| null/, '')
-    .replace("const word = t.slice(0, m.index + 1).split(/\\s/).pop() || '';", "const word = t.slice(0, m.index + 1).split(/\\s/).pop() || '';"))();
+test('first sentence ignores abbreviations', () => {
   assert.equal(firstSentence('Buffalo is a city in the U.S. state of New York. It lies on Lake Erie.'), 'Buffalo is a city in the U.S. state of New York.');
   assert.equal(firstSentence('St. Louis is a city. It is old.'), 'St. Louis is a city.');
   assert.equal(firstSentence('Hyderabad is the capital of Telangana. It occupies 650 km2.'), 'Hyderabad is the capital of Telangana.');

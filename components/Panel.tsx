@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ERAS, eraOf, regionalPeriod, type Era } from '@/lib/eras';
 import { citations } from '@/lib/cite';
 import { titleFromUrl, wikiUrl } from '@/lib/wiki';
+import { firstSentence } from '@/lib/text';
 import type { CultureItem, HistEvent, NearbyPlace, Place, Revision, Summary } from '@/lib/types';
 
 export interface Loaded {
@@ -24,16 +25,18 @@ const MODES: { id: Mode; label: string; hint: string }[] = [
   { id: 'research', label: 'Research', hint: 'Exact Wikipedia revisions, Wikidata IDs and copyable APA, MLA and Chicago citations.' },
 ];
 
-// First sentence, without splitting on abbreviations like "U.S." or "St.".
-export function firstSentence(t: string): string {
-  const re = /[.!?](?=\s+["“(]?[A-Z0-9])/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(t))) {
-    const word = t.slice(0, m.index + 1).split(/\s/).pop() || '';
-    if (/^([A-Za-z]\.)+[A-Za-z]?\.?$/.test(word) || /^(St|Mt|Mr|Mrs|Dr|Jr|Sr|Ft|Inc|Co|Ltd|No|vs|c|ca)\.$/.test(word)) continue;
-    return t.slice(0, m.index + 1);
-  }
-  return t;
+// Counts up to a number once, like a depth gauge settling. Skips the motion for reduced-motion users.
+function useCountUp(target: number) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!target) { setV(0); return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(target); return; }
+    let raf = 0; const t0 = performance.now();
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / 1400); setV(Math.round(target * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return v;
 }
 
 const fmtLL = (lat: number, lon: number) => `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(4)}°${lon >= 0 ? 'E' : 'W'}`;
@@ -69,6 +72,9 @@ export default function Panel({ data, onClose, onExplore }: { data: Loaded; onCl
   const current = eras.find((g) => g.era.id === eraId) ?? eras[eras.length - 1];
   const idx = current ? eras.indexOf(current) : -1;
   const list = current ? [...current.items].sort((a, b) => a.key - b.key) : [];
+  const oldest = events && events.length ? Math.min(...events.map((e) => e.year)) : null;
+  const depthYears = oldest == null ? 0 : new Date().getFullYear() - oldest;
+  const depth = useCountUp(depthYears);
 
   // Documentary mode: one chapter (era) at a time, then stop.
   useEffect(() => {
@@ -123,8 +129,14 @@ export default function Panel({ data, onClose, onExplore }: { data: Loaded; onCl
         <p className="hint">{MODES.find((m) => m.id === mode)!.hint}</p>
 
         <section aria-labelledby="river-h">
-          <div className="sechead"><h3 id="river-h">The Time River</h3>{data.radius != null && events && events.length > 0 && <span className="hint">{events.length} documented moments within {data.radius} km</span>}</div>
-          {!events && <><div className="river">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ flex: '1 0 128px', height: 112 }} />)}</div><p className="hint" role="status">Searching Wikidata, widening the circle if this spot is quiet…</p></>}
+          <div className="sechead"><h3 id="river-h">Core sample</h3>{data.radius != null && events && events.length > 0 && <span className="hint">{events.length} documented moments within {data.radius} km</span>}</div>
+          {events && events.length > 0 && oldest != null && (
+            <div className="gauge" aria-live="polite">
+              <span className="gauge-num mono">{depth.toLocaleString('en-US')}</span>
+              <span className="gauge-label">years of documented history under this pin, back to <b>{oldest < 0 ? `${Math.abs(oldest)} BCE` : oldest}</b></span>
+            </div>
+          )}
+          {!events && <><div className="core">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 52 }} />)}</div><p className="hint" role="status">Drilling into Wikidata, widening the circle if this spot is quiet…</p></>}
           {events && data.radius != null && data.radius > 1 && events.length > 0 && (
             <p className="scope-note">Not much is recorded right at this spot, so we widened the search to <b>{data.radius} km</b>. Each card says how close it is.</p>
           )}
@@ -135,12 +147,14 @@ export default function Panel({ data, onClose, onExplore }: { data: Loaded; onCl
             </div>
           )}
           {eras.length > 0 && (
-            <div className="river" role="group" aria-label="Eras">
-              {eras.map((g) => (
-                <button key={g.era.id} type="button" className="era" aria-pressed={g === current}
+            <div className="core" role="group" aria-label="Layers of time, newest on top">
+              {[...eras].reverse().map((g) => (
+                <button key={g.era.id} type="button" className="stratum" aria-pressed={g === current}
                   onClick={() => { setPlaying(false); setEraId(g.era.id); }}
-                  style={{ ['--c' as string]: g.era.color, backgroundImage: g.cover ? `linear-gradient(180deg,rgba(13,20,27,.1),rgba(13,20,27,.92)),url("${g.cover}")` : `linear-gradient(180deg,${g.era.color}55,#14212D)` }}>
-                  <span className="s">{g.era.sub}</span><span className="n">{g.era.label}</span><span className="c">{g.items.length} {g.items.length === 1 ? 'moment' : 'moments'}</span>
+                  style={{ ['--c' as string]: g.era.color, ['--h' as string]: `${Math.round(48 + 12 * Math.log2(g.items.length + 1))}px`, backgroundImage: g.cover ? `linear-gradient(90deg,rgba(13,20,27,.94) 0%,rgba(13,20,27,.7) 55%,rgba(13,20,27,.35)),url("${g.cover}")` : 'none' }}>
+                  <span className="n">{g.era.label}</span>
+                  <span className="s">{g.era.sub}</span>
+                  <span className="c mono">{g.items.length}</span>
                 </button>
               ))}
             </div>
@@ -182,7 +196,7 @@ export default function Panel({ data, onClose, onExplore }: { data: Loaded; onCl
         </section>
 
         <section className="culture" aria-labelledby="cul-h">
-          <span className="kicker">Living here today</span>
+          <span className="kicker">Field notes · living here today</span>
           <h3 id="cul-h">Culture &amp; traditions</h3>
           {!data.culture && <div className="skel" style={{ height: 140, background: '#E9DFC6' }} />}
           {data.culture && data.culture.length === 0 && <p className="sub">We couldn’t find culture articles for this area yet.</p>}
@@ -226,6 +240,7 @@ function EventCard({ e, era, mode, countryCode, rev, copy }: { e: HistEvent; era
         </figure>
       )}
       <div className="b">
+        <span className="spec mono">Specimen {e.qid}<span className="spec-layer">{era.label}</span></span>
         <span className="meta">{e.date} · {e.what} · {e.scope}{e.km ? ` (${e.km} km)` : ''}</span>
         <h4>{e.title}</h4>
         {e.desc && <p>{e.desc}</p>}

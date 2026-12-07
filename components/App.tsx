@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Search from './Search';
 import Panel, { type Loaded } from './Panel';
-import { Wordmark } from './Logo';
+import { StrataPin, Wordmark } from './Logo';
+import Contours from './Contours';
 import { DISCOVER, SURPRISES } from '@/lib/places';
 import { culture, nearby, revisions, summary, titleFromUrl } from '@/lib/wiki';
 import type { FlyTarget } from './Globe';
@@ -102,9 +103,16 @@ export default function App() {
 
       {intro && !data && (
         <section className="intro" aria-labelledby="intro-title">
+          <Contours className="intro-contours" />
+          <div className="intro-mark"><StrataPin size={64} /></div>
           <span className="tag">Anywhere on Earth. Anytime in history.</span>
-          <h1 id="intro-title">Drop a pin. Fly through time.</h1>
-          <p>Discover the stories, cultures, civilizations and events that shaped every corner of our world. Every fact links to its source.</p>
+          <h1 id="intro-title">Drop a pin. <em>Fly through time.</em></h1>
+          <p>Every place sits on layers of history. Drop a pin and ERAFLY drills a core sample down through them: the events, the people and the culture of that spot, each one linked to its source.</p>
+          <ol className="steps">
+            <li><b>Drop a pin</b> anywhere on the globe</li>
+            <li><b>Drill down</b> through the layers of time</li>
+            <li><b>Read the layers</b>, with proof for every fact</li>
+          </ol>
           <div className="row">
             <button type="button" className="btn btn-gold" onClick={() => setIntro(false)}>Explore the globe</button>
             <button type="button" className="btn btn-ghost" onClick={surprise}>Surprise me</button>
